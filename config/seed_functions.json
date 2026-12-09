@@ -1,0 +1,66 @@
+[
+ {
+  "start": "0x001B4F13",
+  "note": "D3DX's libjpeg error-manager callback: a lone ret right after libjpeg's error_exit (sub_001B4EF7), which ends in a call to longjmp (0x00157574) and a dead pop esi, so the detector folded it into error_exit. boot2 failed '[ICALL] Failed to resolve VA 0x001B4F13' three times loading ms_co.tga, before the first frame. DS2's 0x00142F99 and Wreckless's 0x0010E9C3 are the same callback [verified: disassembly, same shape]."
+ },
+ {
+  "start": "0x001FEC7C",
+  "note": "XPP (controller library) function after a data table (dwords 0x00204D94, 0x0020477D, 1, 0x001FEC60), starting push ebp; mov ebp, esp. Reached only through a pointer; the detector spanned it inside sub_001FEB58. boot2: '[ICALL] Failed to resolve VA 0x001FEC7C' as the pads came up [verified: disassembly]."
+ },
+ {
+  "start": "0x001FF696",
+  "note": "XPP function right after the ret 0xC of sub_001FF51B (as DS2's 0x001BA570 after a ret 8). Reached only through a pointer. boot2: '[ICALL] Failed to resolve VA 0x001FF696' [verified: disassembly]."
+ },
+ {
+  "start": "0x0015E295",
+  "note": "CRT function reached by pointer (the guest worker thread's start, boot3: '[ICALL] Failed to resolve VA 0x0015E295' when thread 1012 started), right after `call 0x00108881` (thread exit, no return) and a dead pop esi inside sub_0015E26B, so the detector folded it in [verified: disassembly]."
+ },
+ {
+  "start": "0x00157C6A",
+  "note": "CRT function with the SEH prologue (push 0xC; push 0x0022B380; call 0x00156C44) right after `call 0x00108881; int3` (thread exit) at the end of sub_00157C60; reached by pointer, boot3: '[ICALL] Failed to resolve VA 0x00157C6A' [verified: disassembly]."
+ },
+ {
+  "start": "0x001FD820",
+  "note": "Start of section PSGSFD_I (CRI Sofdec decoder code reached only by pointer): the three-entry table in .rdata at 0x0022A6B4 (file 0x21BCD4) {0x001FD820, 0x001FE4A0, 0x001FDE00} [verified: the only pointers into these sections besides the section headers]. The disassembler found no function in the section; boot4 failed '[ICALL] Failed to resolve VA 0x001FD820' and the film decoder then crashed in sub_00140420 reading 0xFFFFFFFF."
+ },
+ {
+  "start": "0x001FE4A0",
+  "note": "Start of section PSGSFD_P, the second entry of the three-entry table in .rdata at 0x0022A6B4 (file 0x21BCD4) {0x001FD820, 0x001FE4A0, 0x001FDE00} [verified: the only pointers into these sections besides the section headers]. boot4: '[ICALL] Failed to resolve VA 0x001FE4A0'. 0x001FDE00 (PSGSFD_B) was already found."
+ },
+ {
+  "start": "0x000FCFA0",
+  "note": "callback; its pointer is an immediate in code at 0x000FE89D and 0x000FE9ED. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body (mov eax,[esp+4]; sub esp,0xC; push ebp...)."
+ },
+ {
+  "start": "0x00101F10",
+  "note": "callback; immediate in code at 0x0010140E and 0x001021A6. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body (mov eax,[esp+4]; push esi; mov esi,[eax+0xC]...)."
+ },
+ {
+  "start": "0x001FAA80",
+  "note": "Sofdec (PSGSFD00) routine; immediate in code at 0x00151AD6 and 0x00151C46. boot5: '[ICALL] Failed to resolve VA 0x001FAA80', then calls into .data and a crash. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ },
+ {
+  "start": "0x002000B4",
+  "note": "XPP routine in the driver's callback table at the start of the XPP section (0x001FEBBC). Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ },
+ {
+  "start": "0x002006D3",
+  "note": "XPP routine in the XPP callback table (0x001FEB50), after a ret 8. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ },
+ {
+  "start": "0x00200725",
+  "note": "XPP routine in the XPP callback table (0x001FEB98). Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ },
+ {
+  "start": "0x00200B19",
+  "note": "XPP routine in the XPP callback table (0x001FEC28, 0x001FEC40), after a ret 8. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ },
+ {
+  "start": "0x00201138",
+  "note": "XPP routine in the XPP callback table (0x001FEC24, 0x001FEC3C), after a ret 8. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ },
+ {
+  "start": "0x00204D94",
+  "note": "XPP routine in the XPP callback table (0x001FEC6C, the table before seed 0x001FEC7C), after a ret 8. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ }
+]
