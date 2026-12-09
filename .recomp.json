@@ -10,7 +10,7 @@
   "targets": ["Linux"],
   "toolchain": "Antbox",
   "approach": "The game's x86 code recompiled to C; native kernel replacement; graphics, sound and USB chips still simulated, drawn with Vulkan",
-  "notes": "Early development, not playable yet. Boots to the title and reaches stage 1, where the car drives, but the city draws wrong until the next public AntBox release. Only scripted headless runs so far: nobody has played it in a window, and sound is untested. Needs your own copy of the game.",
+  "notes": "Early development. Boots to the title and reaches stage 1, where the city draws right and the car drives. Only scripted headless runs so far: nobody has played it in a window, and sound is untested. Needs your own copy of the game.",
   "maintainers": [{ "name": "AntAir267", "link": "https://github.com/AntAir267" }],
   "links": [{ "label": "Toolkit (antbox)", "url": "https://github.com/AntAir267/antbox" }]
 }

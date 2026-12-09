@@ -15,28 +15,24 @@ hand-checked function starts and native replacements, and test scripts.
 > You must provide your own copy of the game. No game code or data is included here,
 > and there is no download: you build it from your own disc.
 
-## Status: early development, not playable yet
+## Status: early development, not played by hand yet
 
-**Development stage: bring-up.** It boots and reaches gameplay, but the 3D world is
-drawn wrong with the AntBox version this repository builds with. Nobody has played it
-in a window yet: everything below comes from scripted, headless test runs.
+**Development stage: bring-up.** It boots, reaches the first stage and drives, and the
+3D world now draws right. Nobody has played it in a window yet: everything below comes
+from scripted, headless test runs.
 
-What works (scripted runs, AntBox 2026-11-24 release, public commit `6c71b2d8`):
+What works (scripted runs, AntBox public commit `af4381c`, 2026-12-09):
 - Boot: the Majesco and Genki logo films, the title screen, and the live-action
-  intro, all through the game's own video decoder. No crash in 150-second runs.
+  intro, all through the game's own video decoder. No crash.
 - The controller: it is found and polled; Start passes the title and the save-data
   screen; the menus take the pad; rumble reaches the host.
-- NEW GAME, the first story film, then stage 1: the car drives, steers and crashes,
-  and the HUD works.
+- NEW GAME, the first story film, then stage 1 on Vulkan: the whole city, the
+  textured road and traffic draw right; the car drives, steers and crashes; the HUD
+  works; when the chase is lost, the RETRY / FILM / END CHASE menu shows.
 
 What doesn't, yet:
-- **Stage 1's world draws wrong**: the city shows only as fragments at the top of the
-  screen, with sky and a black wedge where it should be. The fixes are in AntBox and
-  have been tested with this game (the whole city, the textured road, driving and
-  crashes draw right), but they aren't in a public AntBox release yet. This repository
-  moves to that release when it's out.
-- The software renderer (`RECOMP_PB_BACKEND=cpu`, a testing aid) draws stage 1's
-  road flat grey.
+- The software renderer (`RECOMP_PB_BACKEND=cpu`, a testing aid, not for playing)
+  draws stage 1's road flat grey.
 
 Not tested at all:
 - Playing it by hand in a window, with a controller or the keyboard.
