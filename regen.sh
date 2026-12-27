@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Regenerate the recompiled C from default.xbe with antbox, the shared Xbox toolkit.
 #
-# The shape of wreckless-recomp's regen.sh (itself from doublesteal2-recomp's).
+# The shape of wreckless-recomp's regen.sh.
 # Order matters: disasm rewrites functions.json from scratch, so any naming pass
 # runs after it, and recomp last.
 #

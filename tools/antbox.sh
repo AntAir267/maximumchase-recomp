@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 MC=$PWD
 URL=${ANTBOX_URL:-https://github.com/AntAir267/antbox.git}
-PIN=$(tr -d ' \n' < ANTBOX_PIN)
+PIN=${ANTBOX_PIN:-$(tr -d ' \n' < ANTBOX_PIN)}      # ANTBOX_PIN=SHA: another commit (check.sh look)
 DIR=${XBOXRECOMP_DIR:-$MC/../antbox-pinned-${PIN:0:8}}
 mapfile -t PATCHES < <(ls patches/antbox-*.patch 2>/dev/null | sort)
 

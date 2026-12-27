@@ -8,12 +8,20 @@ file(GLOB RECOMP_GEN_SOURCES CONFIGURE_DEPENDS "${MC_GEN_DIR}/*.c")
 
 add_executable(maximumchase
     main.c
+    display_page.c
+    menu_text.c
+    quit_menu.c
     recomp/recomp_manual.c
     recomp/recomp_native.c
+    recomp/recomp_hooks.c
     ${RECOMP_GEN_SOURCES}
 )
 
 target_link_libraries(maximumchase PRIVATE xboxrecomp)
+
+if(XBOXRECOMP_ENHANCE)
+    target_compile_definitions(maximumchase PRIVATE MC_HAVE_ENHANCE)
+endif()
 
 target_include_directories(maximumchase PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}

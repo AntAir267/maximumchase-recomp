@@ -2,8 +2,7 @@
  * Maximum Chase - recompiled game entry point
  *
  * The native program that hosts the recompiled game code. Boot order is the
- * antbox template's (templates/new-game/src/main.c) on a POSIX host, as
- * doublesteal2-recomp's main.c (which this file started from) does it:
+ * antbox template's (templates/new-game/src/main.c) on a POSIX host:
  *
  *   1. load default.xbe
  *   2. map the Xbox address space (data sections at their original VAs)
@@ -43,9 +42,18 @@
 #include <execinfo.h>
 
 #include <xbox/xboxrecomp.h>
+#include "recomp/widescreen.h"
 #include "video/video_player.h"     /* xbox_HostWindowMain */
 #include "usb/ohci.h"               /* xbox_OhciInit */
 #include "platform/recomp_env.h"    /* recomp_env */
+#if defined(MC_HAVE_ENHANCE)
+#include "platform/recomp_exe_dir.h"  /* recomp_exe_dir */
+#include "enhance.h"                /* xbox_enhance_init */
+#include "enhance_cfg.h"            /* enhance_cfg_report_unused */
+#endif
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+#include "overlay/xbox_settings.h"  /* settings.toml, the overlay's settings */
+#endif
 /* antbox's crash and hang reports: <save dir>/crash, with every registered
  * thread sampled when no frame has flipped for a while (RECOMP_HANG_WATCHDOG). */
 #if defined(__has_include)
@@ -300,6 +308,31 @@ static int boot_and_run(void)
     return 0;
 }
 
+static void env_default(const char *name, const char *value)
+{
+    setenv(name, value, 0);
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+    xbox_SettingsGameDefault(name, value);      /* what "reset" returns to */
+#endif
+}
+
+/* The player's settings: <save dir>/settings.toml, read here and written when
+ * a setting is changed. Before the defaults, so the file ranks above them; a
+ * RECOMP_* variable the user set ranks above both. RECOMP_SETTINGS names
+ * another file, or "none". */
+static void settings_init(void)
+{
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+    char path[PATH_MAX + 16];
+
+    snprintf(path, sizeof path, "%s/settings.toml", s_save_dir);
+    setenv("RECOMP_SETTINGS", path, 0);
+    xbox_SettingsHide(XS_ONLINE_MODE);          /* no online play */
+    xbox_SettingsHide(XS_ONLINE_REACTIONS);
+    xbox_SettingsInit("maximumchase-native");
+#endif
+}
+
 /* What this title needs from the runtime: the defaults DS2 and Wreckless
  * settled on, to be confirmed for this game in bring-up. Set before anything
  * in the runtime reads its settings; the environment wins. */
@@ -307,20 +340,27 @@ static void runtime_defaults(void)
 {
     /* DirectSound checks the AC'97 codec and then drives the APU itself;
      * a failed probe skips the engine's whole init (Wreckless). */
-    setenv("RECOMP_AC97_READY", "1", 0);
+    env_default("RECOMP_AC97_READY", "1");
     /* D3D's vblank interrupt: its handler moves the field count and
      * completes the flips. */
-    setenv("RECOMP_VBLANK", "1", 0);
+    env_default("RECOMP_VBLANK", "1");
     /* The NV2A pushbuffer executor: without it nothing is drawn. */
-    setenv("RECOMP_PB_EXEC", "1", 0);
+    env_default("RECOMP_PB_EXEC", "1");
+#if defined(MC_HAVE_ENHANCE)
+    /* How the game waited before the enhancements layer was built in: a held
+     * flip sleeps, with no spinning before the vblank. Left unset, the layer
+     * would add an 8 ms spin (its "Balanced" power mode). */
+    env_default("RECOMP_PRESENT_PACING", "sleep");
+    env_default("RECOMP_PRESENT_SPIN_LEAD", "0");
+#endif
 #if defined(XBOXRECOMP_HAVE_VULKAN)
     /* antbox's Vulkan NV2A backend; flips held to the emulated vblank. */
-    setenv("RECOMP_PB_BACKEND", "vulkan", 0);
-    setenv("RECOMP_FLIP_PACING", "vblank", 0);
+    env_default("RECOMP_PB_BACKEND", "vulkan");
+    env_default("RECOMP_FLIP_PACING", "vblank");
 #else
     /* Without Vulkan: the title may build its own KEVENTs; give them host
      * events (DS2's upstream build needed it). */
-    setenv("RECOMP_TITLE_KEVENTS", "1", 0);
+    env_default("RECOMP_TITLE_KEVENTS", "1");
 #endif
 }
 
@@ -371,7 +411,23 @@ int main(int argc, char **argv)
     }
     snprintf(s_xbe_path, sizeof s_xbe_path, "%s/default.xbe", s_game_dir);
 
+    settings_init();
     runtime_defaults();
+#if defined(MC_HAVE_ENHANCE)
+    /* After the defaults, before anything starts the guest or a backend.
+     * xbox_SettingsInit left a cached copy of the environment, made before
+     * the defaults: read it again, or the layer misses them. */
+    recomp_env_reload();
+    xbox_enhance_init(recomp_exe_dir(), NULL);
+    enhance_cfg_report_unused();
+    {
+        int is_1610, wide = enhance_widescreen(&is_1610);
+        mc_widescreen_init(wide, is_1610);
+    }
+#endif
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+    xbox_SettingsFinish();
+#endif
 
     /* With RECOMP_FB_WINDOW set this opens the framebuffer window on the
      * main thread and runs the boot on a second one; otherwise it just

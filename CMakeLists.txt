@@ -3,7 +3,7 @@ project(maximumchase_recomp C)
 
 # Maximum Chase (Xbox, 2003) - static recompilation on antbox.
 #
-# Built the way wreckless-recomp and doublesteal2-recomp build: the toolkit is
+# Built the way wreckless-recomp builds: the toolkit is
 # a dependency beside this checkout (../antbox-pinned-<pin8>: AntAir267/antbox, at the commit in ANTBOX_PIN), not a copy. This repository holds
 # only the per-title work.
 
@@ -22,9 +22,16 @@ if(NOT WIN32)
     find_package(OpenSSL REQUIRED)
 endif()
 
-# First bring-up: the enhancements layer and the settings overlay stay off
-# (the toolkit's defaults) until the game boots; the plan is its options in the
-# game's own menu or, failing that, antbox's overlay.
+# The runtime's enhancements layer and its in-game settings overlay (Back +
+# Start, F1), which keeps settings.toml in the save folder. On for this title
+# (the toolkit's own default is off). The overlay is the fallback once the
+# settings are in the game's own options menu. It needs C++ and SDL2.
+if(NOT DEFINED CACHE{XBOXRECOMP_ENHANCE})
+    set(XBOXRECOMP_ENHANCE ON CACHE BOOL "Build the opt-in enhancements layer (src/enhance)")
+endif()
+if(NOT DEFINED CACHE{XBOXRECOMP_OVERLAY})
+    set(XBOXRECOMP_OVERLAY ON CACHE BOOL "Build the in-game settings overlay (Dear ImGui)")
+endif()
 add_subdirectory(${XBOXRECOMP_DIR} ${CMAKE_BINARY_DIR}/xboxrecomp)
 
 # This title's defaults for runtime keys (src/game/env/recomp_env_game.h).

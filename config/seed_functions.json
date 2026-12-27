@@ -62,5 +62,9 @@
  {
   "start": "0x00204D94",
   "note": "XPP routine in the XPP callback table (0x001FEC6C, the table before seed 0x001FEC7C), after a ret 8. Found by tools/ptrscan.py (pointer to a clean start after ret/ret n, outside every detected function) and checked by hand: sensible body."
+ },
+ {
+  "start": "0x001594BA",
+  "note": "C runtime maths tail (fstp st(0); fldz; ret): pow/exp's answer 0 when the exponent is minus infinity. Reached only by jmp at 0x0015C9D8 and 0x0015CA0E, so it was a 'not detected' stub that left the old value on the FPU stack [verified: disassembly and the generated sub_0015C9E4]."
  }
 ]

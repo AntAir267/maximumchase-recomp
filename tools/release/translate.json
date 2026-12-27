@@ -1,0 +1,6 @@
+{
+  "files": ["config/seed_functions.json", "config/manual_functions.json", "src/game/recomp/recomp_hooks.c"],
+  "disasm": ["--seed-functions", "{config}/seed_functions.json"],
+  "recomp": ["--split", "250", "--manual-functions", "{config}/manual_functions.json",
+             "--exclude-manual", "{config}/recomp_hooks.c"]
+}

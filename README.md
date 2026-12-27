@@ -13,34 +13,28 @@ repository holds only this game's own part: the build, the entry point, a handfu
 hand-checked function starts and native replacements, and test scripts.
 
 > You must provide your own copy of the game. No game code or data is included here,
-> and there is no download: you build it from your own disc.
+> and none is in the download: it builds the game from your copy, on your computer.
 
-## Status: early development, not played by hand yet
+## Download (Linux, alpha)
 
-**Development stage: bring-up.** It boots, reaches the first stage and drives, and the
-3D world now draws right. Nobody has played it in a window yet: everything below comes
-from scripted, headless test runs.
+**This is an early alpha: nobody we know of has played it from start to finish.** The
+download is on the [releases page](https://github.com/AntAir267/maximumchase-recomp/releases).
+It needs 64-bit Linux from 2024 or later (glibc 2.38), a graphics card with a Vulkan
+driver, about 4.5 GB of free space, and your own copy of the US disc. Setup asks for
+that copy and builds the game once, which takes 10 minutes or more on a slower PC.
+[What works, what is not tested and the known problems](tools/release/NOTES.md).
 
-What works (scripted runs, AntBox public commit `af4381c`, 2026-12-09):
-- Boot: the Majesco and Genki logo films, the title screen, and the live-action
-  intro, all through the game's own video decoder. No crash.
-- The controller: it is found and polled; Start passes the title and the save-data
-  screen; the menus take the pad; rumble reaches the host.
-- NEW GAME, the first story film, then stage 1 on Vulkan: the whole city, the
-  textured road and traffic draw right; the car drives, steers and crashes; the HUD
-  works; when the chase is lost, the RETRY / FILM / END CHASE menu shows.
+## Status
 
-What doesn't, yet:
-- The software renderer (`RECOMP_PB_BACKEND=cpu`, a testing aid, not for playing)
-  draws stage 1's road flat grey.
-
-Not tested at all:
-- Playing it by hand in a window, with a controller or the keyboard.
-- Sound (the test runs have no audio capture).
-- Anything past the start of stage 1; a second controller; the game's options.
-- The Steam Deck: one headless build and boot to the save-data screen, never played.
-
-Run so far on a Radeon 880M/890M (RADV) and an NVIDIA RTX 4070, Linux only.
+- The logos, title, films, menus, music and film sound work. All ten stages start and
+  run; the first one has been tested the most.
+- Added to the original: 16:9 and 16:10 chases, a DISPLAY SETTING page in the game's
+  own options, and QUIT on the main menu.
+- Not tested: winning a chase and going on to the next stage, the ending, saving and
+  carrying on, a second controller.
+- Tested mostly by scripts, on AMD (RADV) and NVIDIA cards and the Steam Deck, on
+  Linux only. The software renderer (`RECOMP_PB_BACKEND=cpu`) is a testing aid, not
+  for playing.
 
 ## The game
 
@@ -78,10 +72,11 @@ Options: `--game-dir DIR` (default `game`), `--save-dir DIR` (default
 ## Test scripts
 
 - `tools/run.sh NAME SECS`: a headless run; log and frame dumps in `work/runs/NAME`.
-- `tools/smoke.sh [SECS]`: builds, runs headless, and passes if the game is still
-  running at the end, wrote frames and logged no crash.
+- `tools/release/smoke.sh PROGRAM GAME_DIR OUT_DIR [SECS]`: runs a built game headless and
+  passes if it is still running and drawing at the end, with no crash or hang logged.
+- `tools/menu-check.sh`: changes, keeps and resets every row of the DISPLAY SETTING page.
 - `tools/stage1.sh NAME BACKEND SECS`: a headless run that presses Start until stage 1
-  loads, then drives.
+  loads, then drives (`MC_STAGE=2..10`: that stage instead).
 - `tools/ptrscan.py`, `tools/d3dscan.py`: analysis helpers used to find function
   starts and the D3D device.
 

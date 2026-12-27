@@ -1,6 +1,6 @@
 /**
- * Manual function overrides and ICALL diagnostics (Maximum Chase; from
- * doublesteal2-recomp's, itself the antbox template's)
+ * Manual function overrides and ICALL diagnostics (Maximum Chase;
+ * from the antbox template's)
  *
  * This file provides:
  *   - recomp_lookup_manual()  : intercept specific Xbox VAs with hand-written code
@@ -23,6 +23,9 @@
 #include <stdint.h>
 #include <stddef.h>   /* ptrdiff_t */
 #include "recomp_types.h"   /* g_esp, MEM32: the call's return address */
+
+#include "display_page.h"
+#include "quit_menu.h"
 
 /* ── ICALL trace ring buffer ───────────────────────────────── */
 
@@ -87,11 +90,17 @@ typedef void (*recomp_func_t)(void);
  */
 /* Native replacements (recomp_native.c, config/manual_functions.json). */
 extern void sub_00156820(void);         /* CRT memmove / memcpy */
+extern void mc_cri_idle_thread(void);   /* CRI's idle counter thread, asleep */
 
 recomp_func_t recomp_lookup_manual(uint32_t xbox_va)
 {
     switch (xbox_va) {
     case 0x00156820u: return sub_00156820;
+    case 0x00111160u: return mc_cri_idle_thread;
+    case 0x000CA650u: return mc_main_menu;  /* the main menu, and its QUIT */
+    case 0x000F8A40u:                   /* the OPTIONS menu, and the page added to it */
+    case 0x000F72B1u:
+    case 0x000F743Au: return mc_display_page_lookup(xbox_va);
     }
     return (recomp_func_t)0;
 }
